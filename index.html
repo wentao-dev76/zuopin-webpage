@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>书递 · 校园二手教材流转平台</title>
+<meta name="description" content="书递是面向本校学生的二手教材流转平台：一键发布智能定价、实名认证校内担保、课程匹配求购订阅。">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   设计令牌 —— 取自 dataviz 参考调色板（浅色 / 深色两套）
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --header-bg: rgba(249, 249, 249, 0.86);
+
+  /* 分类色：固定顺序，前三个槽位分配给三个核心功能 */
+  --series-1: #257de0;  /* 蓝 */
+  --series-2: #f47230;  /* 橙 */
+  --series-3: #00b894;  /* 青 */
+  --series-4: #f2a600;  /* 黄 */
+  --series-5: #ee7fac;  /* 品红 */
+  --series-6: #008a17;  /* 绿 */
+
+  /* 用于文字/图标的加深档（浅色面上保证对比度） */
+  --accent-1-ink: #1757ac;
+  --accent-2-ink: #b54a12;
+  --accent-3-ink: #00735d;
+
+  /* 按钮与链接：白字 / 浅底对比度 ≥ 7:1 */
+  --btn-bg: #1757ac;
+  --btn-bg-hover: #0f4a96;
+  --btn-fg: #ffffff;
+  --link: #1757ac;
+  --link-hover: #0f4a96;
+
+  /* 状态色（保留语义，配图标 + 文字） */
+  --status-good-text: #006c10;
+
+  --shadow-card: 0 1px 2px rgba(11, 11, 15, 0.04), 0 18px 44px -26px rgba(11, 11, 15, 0.28);
+  --shadow-float: 0 2px 4px rgba(11, 11, 15, 0.05), 0 20px 44px -18px rgba(11, 11, 15, 0.30);
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --header-h: 68px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --header-bg: rgba(11, 11, 11, 0.82);
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+
+    --accent-1-ink: #84b9f3;
+    --accent-2-ink: #f08a55;
+    --accent-3-ink: #3fd0b2;
+
+    --btn-bg: #338ced;
+    --btn-bg-hover: #519ced;
+    --btn-fg: #0b0b0b;
+    --link: #84b9f3;
+    --link-hover: #b6d5f8;
+
+    --status-good-text: #53c556;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 44px -26px rgba(0, 0, 0, 0.85);
+    --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 44px -18px rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* ============================================================
+   基础
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); }
+svg { display: block; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in srgb, var(--series-1) 26%, transparent); }
+
+:focus-visible {
+  outline: 3px solid var(--series-1);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* 出错字段获得焦点时，焦点环改用错误色（与 aria-invalid 红边一致），去掉蓝色 focus 光晕 */
+[aria-invalid="true"]:focus-visible,
+.field input[aria-invalid="true"]:focus-visible,
+.field textarea[aria-invalid="true"]:focus-visible {
+  outline: 3px solid var(--accent-2-ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+a, button, input, select, textarea { touch-action: manipulation; }
+
+.container { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+.skip-link:focus { top: 12px; color: var(--btn-fg); }
+
+.icon { width: 24px; height: 24px; flex: none; }
+.icon-sm { width: 16px; height: 16px; flex: none; }
+
+/* ============================================================
+   按钮
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn-primary:hover { background: var(--btn-bg-hover); color: var(--btn-fg); }
+.btn-ghost { background: transparent; color: var(--text-primary); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-1); border-color: var(--axis); color: var(--text-primary); }
+.btn-sm { padding: 9px 16px; font-size: 14.5px; border-radius: 10px; }
+.btn-block { width: 100%; }
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text-primary); }
+.brand:hover { color: var(--text-primary); }
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand-mark svg { width: 21px; height: 21px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-text strong { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+.brand-text span { font-size: 12px; color: var(--text-secondary); letter-spacing: 0.02em; }
+
+.site-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.site-nav a {
+  position: relative;
+  color: var(--text-secondary);
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: color 0.18s ease;
+}
+.site-nav a:hover { color: var(--text-primary); }
+.site-nav a.is-active { color: var(--text-primary); font-weight: 600; }
+.site-nav a.is-active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--series-1);
+}
+
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  place-items: center;
+  cursor: pointer;
+}
+.nav-toggle .icon-close { display: none; }
+.nav-toggle.is-open .icon-menu { display: none; }
+.nav-toggle.is-open .icon-close { display: block; }
+
+.mobile-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  padding: 10px 24px 20px;
+}
+.mobile-nav a {
+  display: block;
+  padding: 13px 4px;
+  color: var(--text-primary);
+  font-size: 16px;
+  border-bottom: 1px solid var(--grid);
+}
+.mobile-nav a.is-active { color: var(--link); font-weight: 600; }
+.mobile-nav .btn { margin-top: 16px; }
+
+/* ============================================================
+   通用区块
+   ============================================================ */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+.eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--series-1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--series-1) 16%, transparent);
+  flex: none;
+}
+
+.section { padding: 92px 0; }
+.section-alt {
+  background: color-mix(in srgb, var(--series-1) 3.5%, var(--page));
+  border-block: 1px solid var(--border);
+}
+.section-head { max-width: 680px; margin-bottom: 44px; }
+.section-head h2 {
+  font-size: clamp(1.65rem, 1.2rem + 1.9vw, 2.3rem);
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+}
+.section-lead { color: var(--text-secondary); font-size: 16.5px; }
+
+/* 滚动出现动画：仅在 JS 可用且未开启“减少动效”时生效 */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+html.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero {
+  position: relative;
+  padding: 76px 0 72px;
+  background:
+    radial-gradient(900px 440px at 88% -12%, color-mix(in srgb, var(--series-1) 13%, transparent), transparent 70%),
+    radial-gradient(620px 360px at -8% 105%, color-mix(in srgb, var(--series-3) 8%, transparent), transparent 70%),
+    var(--page);
+  overflow: hidden;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 56px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.5rem);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  margin-bottom: 20px;
+}
+.mark {
+  background-image: linear-gradient(to top,
+    color-mix(in srgb, var(--series-1) 26%, transparent) 0 34%, transparent 34%);
+  padding-inline: 0.04em;
+}
+.lead {
+  color: var(--text-secondary);
+  font-size: 17.5px;
+  line-height: 1.75;
+  max-width: 34em;
+  margin-bottom: 28px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.hero-badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.hero-badges .icon-sm { color: var(--status-good-text); }
+
+/* Hero 右侧：模拟上架列表 */
+.hero-visual { position: relative; padding: 18px 0; }
+.listing-card {
+  position: relative;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px 20px 14px;
+}
+.listing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 14px;
+}
+.listing-head > div { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--series-3);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--series-3) 18%, transparent);
+}
+.mock-tag {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--page);
+  white-space: nowrap;
+}
+.listing-head .mock-tag { margin-left: 4px; font-weight: 400; }
+.listing-list { display: flex; flex-direction: column; gap: 10px; }
+.book {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.book:hover { border-color: var(--axis); transform: translateY(-1px); }
+.book-cover {
+  width: 44px;
+  height: 56px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.book-cover svg { width: 22px; height: 22px; }
+.accent-blue   { --accent: var(--series-1); --accent-ink: var(--accent-1-ink); }
+.accent-orange { --accent: var(--series-2); --accent-ink: var(--accent-2-ink); }
+.accent-aqua   { --accent: var(--series-3); --accent-ink: var(--accent-3-ink); }
+
+.book-info { min-width: 0; }
+.book-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.book-meta {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.5;
+}
+.book-loc {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+.book-loc > span { display: inline-flex; align-items: center; gap: 4px; }
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--status-good-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.verified .icon-sm { width: 14px; height: 14px; }
+.book-price { text-align: right; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
+.book-price strong { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.book-price .orig { font-size: 12px; color: var(--text-secondary); text-decoration: line-through; }
+.book-price .save {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--page);
+  border-radius: 999px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.listing-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.listing-foot strong { color: var(--text-primary); font-size: 15px; }
+
+.float-tile {
+  position: absolute;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  animation: float 6.5s ease-in-out infinite;
+}
+.float-tile--save {
+  top: -14px;
+  right: -20px;
+  padding: 12px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.float-label { font-size: 12.5px; color: var(--text-secondary); }
+.float-tile--save strong { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+.float-tile--safe {
+  left: -22px;
+  bottom: -16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  animation-delay: -3.2s;
+}
+.float-tile--safe svg { width: 20px; height: 20px; color: var(--status-good-text); }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* 数据条 */
+.stat-row {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--grid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+.stat {
+  background: var(--surface-1);
+  padding: 22px 26px;
+}
+.stat-value { display: flex; align-items: baseline; gap: 5px; }
+.stat-num { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.stat-unit { font-size: 14px; color: var(--text-secondary); }
+.stat-label { font-size: 13.5px; color: var(--text-secondary); margin-top: 2px; }
+.stat-note { margin-top: 12px; font-size: 12.5px; color: var(--text-secondary); }
+
+/* ============================================================
+   项目简介
+   ============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: start;
+}
+.about-copy p { color: var(--text-secondary); font-size: 16.5px; line-height: 1.85; }
+.about-copy p + p { margin-top: 16px; }
+.about-copy strong { color: var(--text-primary); font-weight: 600; }
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 28px;
+}
+.about-facts li {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 16px 14px;
+}
+.about-facts strong { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.about-facts span { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+.fineprint { font-size: 12.5px; color: var(--text-secondary); margin-top: 14px; }
+
+.journey-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 26px 26px 12px;
+}
+.journey-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 18px; }
+.journey { position: relative; }
+.journey li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 20px;
+}
+.journey li::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: 0;
+  width: 1px;
+  background: var(--grid);
+}
+.journey li:last-child::before { display: none; }
+.step-no {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-1-ink);
+  background: color-mix(in srgb, var(--series-1) 12%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--series-1) 24%, transparent);
+}
+.journey strong { display: block; font-size: 15.5px; line-height: 1.4; }
+.journey p { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ============================================================
+   核心功能
+   ============================================================ */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px 24px 24px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.feature-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.feature-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.feature-icon .icon { width: 26px; height: 26px; }
+.feature-index {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.feature-card h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 10px; }
+.feature-card > p { color: var(--text-secondary); font-size: 14.5px; line-height: 1.75; }
+.feature-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.feature-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+.feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.mini-panel {
+  margin-top: auto;
+  padding: 14px 14px 13px;
+  border-radius: 12px;
+  background: var(--page);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.feature-card .mini-panel { margin-top: 22px; }
+.mini-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mini-label { color: var(--text-secondary); font-size: 12.5px; white-space: nowrap; }
+.mini-row strong { font-size: 14px; font-weight: 600; text-align: right; }
+.mini-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); }
+.mini-price span { font-size: 12.5px; color: var(--text-secondary); }
+.mini-price strong { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.mini-orig s { text-decoration: line-through; }
+.mini-user { display: flex; align-items: center; gap: 10px; }
+.mini-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--accent-ink);
+  flex: none;
+}
+.mini-user > div { min-width: 0; line-height: 1.35; }
+.mini-user strong { display: block; font-size: 13.5px; font-weight: 600; }
+.mini-user span:not(.verified):not(.mini-avatar) { display: block; font-size: 12px; color: var(--text-secondary); }
+.mini-user .verified { margin-left: auto; font-size: 12px; }
+.mini-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--grid);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--status-good-text);
+}
+.mini-status svg { width: 16px; height: 16px; }
+.mini-match { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); font-size: 12.5px; color: var(--text-secondary); }
+.match-count strong { color: var(--accent-3-ink); font-size: 15px; font-weight: 700; }
+.mini-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   团队介绍
+   ============================================================ */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.member-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 22px 20px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.member-card:hover { transform: translateY(-2px); border-color: var(--axis); }
+.member-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--av) 18%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--av) 34%, transparent);
+  flex: none;
+}
+.member-head h3 { font-size: 17px; font-weight: 700; line-height: 1.35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.member-role { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.member-meta { font-size: 13px; color: var(--text-secondary); padding-top: 12px; border-top: 1px solid var(--grid); }
+.member-desc { font-size: 14px; color: var(--text-secondary); margin-top: 6px; line-height: 1.65; }
+.role-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-2-ink);
+  background: color-mix(in srgb, var(--series-2) 13%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--series-2) 30%, transparent);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.member-card--advisor { background: color-mix(in srgb, var(--series-1) 4%, var(--surface-1)); }
+
+/* ============================================================
+   联系我们
+   ============================================================ */
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 32px;
+  align-items: start;
+}
+.contact-list { display: flex; flex-direction: column; gap: 12px; }
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+}
+.contact-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-1-ink);
+  background: color-mix(in srgb, var(--series-1) 12%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--series-1) 24%, transparent);
+  flex: none;
+}
+.contact-icon .icon { width: 21px; height: 21px; }
+.contact-label { display: block; font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+.contact-value { display: block; font-size: 15.5px; font-weight: 600; color: var(--text-primary); line-height: 1.45; }
+.contact-value a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset: 3px; }
+.contact-value a:hover { color: var(--link-hover); }
+
+.contact-form {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 26px;
+}
+.contact-form h3 { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.form-hint { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field { display: block; margin-bottom: 14px; }
+.field > label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.field em { font-style: normal; color: var(--accent-2-ink); }
+.field input, .field select, .field textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text-primary);
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  line-height: 1.45;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.field textarea { resize: vertical; min-height: 108px; }
+.field input::placeholder, .field textarea::placeholder { color: var(--text-secondary); opacity: 1; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--series-1);
+  box-shadow: 0 0 0 1px var(--series-1), 0 0 0 4px color-mix(in srgb, var(--series-1) 28%, transparent);
+}
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--accent-2-ink); }
+.field-error {
+  display: none;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--accent-2-ink);
+}
+.field-error.is-visible { display: block; }
+.form-status { font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); margin-top: 12px; min-height: 1.5em; }
+.form-status.is-visible {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--series-1) 7%, var(--page));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* ============================================================
+   页脚
+   ============================================================ */
+.site-footer {
+  background: var(--surface-1);
+  border-top: 1px solid var(--border);
+  padding: 44px 0 36px;
+}
+.footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.footer-brand { max-width: 420px; }
+.footer-brand .brand { margin-bottom: 12px; }
+.footer-brand p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.75; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin: 0 -4px; color: var(--text-secondary); font-size: 14px; }
+.footer-links a:hover { color: var(--text-primary); }
+.footer-bottom {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--grid);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 1000px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+  .hero-copy { max-width: 680px; }
+  .hero-visual { max-width: 600px; width: 100%; }
+  .float-tile--safe { left: -10px; }
+  .float-tile--save { right: -10px; }
+  .about-grid { grid-template-columns: 1fr; gap: 32px; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; max-width: 620px; }
+  .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .site-nav, .header-cta { display: none; }
+  .nav-toggle { display: grid; }
+  .mobile-nav { display: block; }
+}
+
+@media (max-width: 720px) {
+  .container { width: min(1120px, 100% - 36px); }
+  .section { padding: 68px 0; }
+  .hero { padding: 52px 0 56px; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); margin-top: 48px; }
+  .about-facts { grid-template-columns: 1fr; }
+  .about-facts li { display: flex; align-items: baseline; gap: 10px; }
+  .about-facts span { margin-top: 0; }
+}
+
+@media (max-width: 600px) {
+  .team-grid { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; gap: 0; }
+  .float-tile--save { right: -4px; top: -16px; padding: 9px 13px; }
+  .float-tile--save strong { font-size: 24px; }
+  .float-tile--safe { left: -4px; bottom: -14px; font-size: 12px; padding: 9px 12px; }
+  .book { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 10px; }
+  .book-cover { width: 40px; height: 52px; }
+  .listing-card { padding: 16px 14px 12px; }
+  .stat { padding: 18px 18px; }
+  .stat-num { font-size: 27px; }
+  .contact-form { padding: 20px 18px; }
+  .hero-actions .btn { flex: 1 1 auto; }
+}
+
+/* 减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.js .reveal { opacity: 1; transform: none; transition: none; }
+  .float-tile { animation: none; }
+  .book, .feature-card, .member-card, .btn { transition: none; }
+}
+</style>
+<noscript><style>html.js .reveal{opacity:1;transform:none}.nav-toggle{display:none!important}</style></noscript>
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- ==================== 顶栏 ==================== -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="书递 · 校园二手教材流转平台 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-.9 5.3-.6 8 1 2.7-1.6 5.2-1.9 8-1v12c-2.8-.9-5.3-.6-8 1-2.7-1.6-5.2-1.9-8-1z"/><path d="M12 6.5v12"/></svg>
+      </span>
+      <span class="brand-text"><strong>书递</strong><span>校园二手教材流转平台</span></span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#about" data-nav>项目简介</a>
+      <a href="#features" data-nav>核心功能</a>
+      <a href="#team" data-nav>团队介绍</a>
+      <a href="#contact" data-nav>联系我们</a>
+    </nav>
+
+    <a class="btn btn-primary btn-sm header-cta" href="#contact">发布教材</a>
+
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="打开导航菜单">
+      <svg class="icon icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" hidden>
+    <a href="#about" data-nav>项目简介</a>
+    <a href="#features" data-nav>核心功能</a>
+    <a href="#team" data-nav>团队介绍</a>
+    <a href="#contact" data-nav>联系我们</a>
+    <a class="btn btn-primary btn-block" href="#contact">发布教材</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ==================== Hero ==================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>大学生创新创业训练计划 · 校园服务类项目</p>
+        <h1 id="hero-title">让每一本教材，<br>找到<span class="mark">下一位主人</span></h1>
+        <p class="lead">书递是面向本校学生的二手教材流转平台。按 ISBN 和课程，把闲置教材和下一届需要它的同学直接连起来——旧书不落灰，购书少花钱，流转只在校园里。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">
+            看看我们怎么做
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#contact">联系我们</a>
+        </div>
+        <ul class="hero-badges" aria-label="平台特点">
+          <li><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>学号实名认证</li>
+          <li><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>校内面交自提</li>
+          <li><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>确认收货后放款</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal" style="--d: 140ms" role="group" aria-label="平台界面示意（模拟数据）">
+        <div class="listing-card">
+          <div class="listing-head">
+            <div><span class="live-dot" aria-hidden="true"></span><strong>今日新上架</strong><span class="mock-tag">模拟数据</span></div>
+          </div>
+          <ul class="listing-list">
+            <li class="book">
+              <span class="book-cover accent-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-.9 5.3-.6 8 1 2.7-1.6 5.2-1.9 8-1v12c-2.8-.9-5.3-.6-8 1-2.7-1.6-5.2-1.9-8-1z"/><path d="M12 6.5v12"/></svg>
+              </span>
+              <div class="book-info">
+                <p class="book-title">高等数学（上册）第七版</p>
+                <p class="book-meta">同济大学数学系 · 九成新 · 计算机学院 2023 级</p>
+                <p class="book-loc">
+                  <span><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>东区 3 号宿舍楼 · 自提</span>
+                  <span class="verified"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>已认证</span>
+                </p>
+              </div>
+              <div class="book-price"><strong>¥18</strong><span class="orig">¥49.80</span><span class="save">省 64%</span></div>
+            </li>
+            <li class="book">
+              <span class="book-cover accent-orange" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-.9 5.3-.6 8 1 2.7-1.6 5.2-1.9 8-1v12c-2.8-.9-5.3-.6-8 1-2.7-1.6-5.2-1.9-8-1z"/><path d="M12 6.5v12"/></svg>
+              </span>
+              <div class="book-info">
+                <p class="book-title">线性代数（第六版）</p>
+                <p class="book-meta">同济大学数学系 · 八成新 · 经济学院 2022 级</p>
+                <p class="book-loc">
+                  <span><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>图书馆一楼 · 面交</span>
+                  <span class="verified"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>已认证</span>
+                </p>
+              </div>
+              <div class="book-price"><strong>¥12</strong><span class="orig">¥35.60</span><span class="save">省 66%</span></div>
+            </li>
+            <li class="book">
+              <span class="book-cover accent-aqua" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-.9 5.3-.6 8 1 2.7-1.6 5.2-1.9 8-1v12c-2.8-.9-5.3-.6-8 1-2.7-1.6-5.2-1.9-8-1z"/><path d="M12 6.5v12"/></svg>
+              </span>
+              <div class="book-info">
+                <p class="book-title">大学英语读写教程 2</p>
+                <p class="book-meta">外语教学与研究出版社 · 九五成新 · 外国语学院 2023 级</p>
+                <p class="book-loc">
+                  <span><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>第一教学楼 · 面交</span>
+                  <span class="verified"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>已认证</span>
+                </p>
+              </div>
+              <div class="book-price"><strong>¥15</strong><span class="orig">¥42.00</span><span class="save">省 64%</span></div>
+            </li>
+          </ul>
+          <div class="listing-foot">
+            <span>本周已成交 <strong>86</strong> 单</span>
+            <span>当前在架 <strong>342</strong> 本</span>
+          </div>
+        </div>
+
+        <div class="float-tile float-tile--save" aria-hidden="true">
+          <span class="float-label">平均购书节省</span>
+          <strong>63%</strong>
+        </div>
+        <div class="float-tile float-tile--safe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 7.6 7 9 4.1-1.4 7-4.6 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>担保交易 · 确认收货后放款</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="stat-row reveal" style="--d: 220ms" aria-label="平台数据（模拟示例）">
+        <li class="stat"><p class="stat-value"><span class="stat-num">1,286</span><span class="stat-unit">册</span></p><p class="stat-label">累计流转教材</p></li>
+        <li class="stat"><p class="stat-value"><span class="stat-num">342</span><span class="stat-unit">本</span></p><p class="stat-label">当前在架教材</p></li>
+        <li class="stat"><p class="stat-value"><span class="stat-num">12</span><span class="stat-unit">个</span></p><p class="stat-label">覆盖院系</p></li>
+        <li class="stat"><p class="stat-value"><span class="stat-num">63</span><span class="stat-unit">%</span></p><p class="stat-label">平均购书节省</p></li>
+      </ul>
+      <p class="stat-note">以上为演示用模拟数据，非真实运营数据。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 项目简介 ==================== -->
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">01 · 项目简介</p>
+        <h2 id="about-title">把闲置教材留在校园里</h2>
+        <p class="section-lead">每到开学季，买新书贵、卖旧书难，是很多同学都会遇到的麻烦。书递想用最简单的方式，把两端接起来。</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p>每到开学季，总有同学对着新书价目表犹豫：一学期五六本教材，原价买齐要花三五百元；而另一边，学长学姐书架上用过的教材正等着落灰。信息散落在群聊和表白墙里，能不能遇到合适的买家，全凭运气。</p>
+          <p>书递只面向本校学生。我们按 <strong>ISBN 与课程</strong>把供需对上，用<strong>学号实名认证</strong>保证交易双方都是同学，在校园里面交，确认收货后平台再放款。一本书从上一届传到下一届，省钱、省心，也更环保。</p>
+          <ul class="about-facts" aria-label="需求估算（模拟数据）">
+            <li><strong>5–6 本</strong><span>每学期常用教材</span></li>
+            <li><strong>300–600 元</strong><span>每学期原价购书支出</span></li>
+            <li><strong>3–4 届</strong><span>一本教材平均可流转届数</span></li>
+          </ul>
+          <p class="fineprint">以上为模拟估算数据，仅用于项目展示。</p>
+        </div>
+
+        <div class="journey-card reveal" style="--d: 120ms" role="group" aria-label="教材流转流程">
+          <h3>一本书的第二次旅程</h3>
+          <ol class="journey">
+            <li>
+              <span class="step-no">01</span>
+              <div><strong>搜书 / 扫码</strong><p>输入书名、课程或扫描 ISBN，自动匹配教材版本。</p></div>
+            </li>
+            <li>
+              <span class="step-no">02</span>
+              <div><strong>实名发布</strong><p>学号认证后拍照上架，参考同校成交价定价。</p></div>
+            </li>
+            <li>
+              <span class="step-no">03</span>
+              <div><strong>校内约面交</strong><p>协商时间地点，宿舍楼下或教学楼即刻交接。</p></div>
+            </li>
+            <li>
+              <span class="step-no">04</span>
+              <div><strong>确认收货</strong><p>买家确认无误后平台放款，交易完成。</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 核心功能 ==================== -->
+  <section class="section section-alt" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">02 · 核心功能</p>
+        <h2 id="features-title">三个功能，跑通一本书的流转</h2>
+        <p class="section-lead">从发布到成交，每一步都为同校学生之间的交易设计。以下界面内容均为模拟数据。</p>
+      </div>
+
+      <div class="feature-grid">
+        <!-- 功能 1：蓝 -->
+        <article class="feature-card accent-blue reveal">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M11 8v8M14 8v5M17 8v8"/></svg>
+            </span>
+            <span class="feature-index">01</span>
+          </div>
+          <h3>一键发布 · 智能定价</h3>
+          <p>扫 ISBN 或输入课程名，自动带出教材版本、原价与适用课程，并参考同校历史成交价给出定价区间。</p>
+          <ul class="feature-list">
+            <li>扫码 / 输入 ISBN 自动识别教材信息</li>
+            <li>同校历史成交价给出参考区间</li>
+            <li>支持多本教材批量上架</li>
+          </ul>
+          <div class="mini-panel" role="group" aria-label="功能示意：智能定价（模拟数据）">
+            <div class="mini-row"><span class="mini-label">识别结果</span><strong>高等数学（上册）第七版</strong></div>
+            <div class="mini-price"><span>参考定价区间</span><strong>¥15 – ¥20</strong><span class="mini-orig">原价 <s>¥49.80</s></span></div>
+          </div>
+        </article>
+
+        <!-- 功能 2：橙 -->
+        <article class="feature-card accent-orange reveal" style="--d: 100ms">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.9 7.6 7 9 4.1-1.4 7-4.6 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="feature-index">02</span>
+          </div>
+          <h3>实名认证 · 校内担保</h3>
+          <p>仅限本校学生以学号实名认证后交易；同校面交、平台担保，买家确认收货后卖家才收到书款。</p>
+          <ul class="feature-list">
+            <li>学号 + 校园邮箱双重认证</li>
+            <li>同校线下自提或面交，不见外校人</li>
+            <li>确认收货后放款，支持交易申诉</li>
+          </ul>
+          <div class="mini-panel" role="group" aria-label="功能示意：实名认证与担保（模拟数据）">
+            <div class="mini-user">
+              <span class="mini-avatar" aria-hidden="true">李</span>
+              <div><strong>李同学</strong><span>计算机学院 2023 级</span></div>
+              <span class="verified"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>已实名</span>
+            </div>
+            <div class="mini-status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 7.6 7 9 4.1-1.4 7-4.6 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+              担保交易中 · 确认收货后放款
+            </div>
+          </div>
+        </article>
+
+        <!-- 功能 3：青 -->
+        <article class="feature-card accent-aqua reveal" style="--d: 200ms">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+            </span>
+            <span class="feature-index">03</span>
+          </div>
+          <h3>课程匹配 · 求购订阅</h3>
+          <p>选好本学期课程，自动列出对应教材清单；没找到合适的书可以一键求购，有同版本上架时第一时间提醒你。</p>
+          <ul class="feature-list">
+            <li>按课程自动生成本学期教材清单</li>
+            <li>一键发布求购，定向推送给同校卖家</li>
+            <li>到货、降价实时提醒</li>
+          </ul>
+          <div class="mini-panel" role="group" aria-label="功能示意：求购订阅（模拟数据）">
+            <div class="mini-row"><span class="mini-label">求购匹配</span><strong>概率论与数理统计</strong></div>
+            <div class="mini-match">
+              <span class="match-count">匹配到 <strong>7</strong> 位同校卖家</span>
+              <span class="mini-chip">订阅到货提醒</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 团队介绍 ==================== -->
+  <section class="section" id="team" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">03 · 团队介绍</p>
+        <h2 id="team-title">一群想把旧书用起来的同学</h2>
+        <p class="section-lead">来自不同学院的 5 名本科生组成项目组，由创新创业学院老师指导。以下成员信息为模拟示例。</p>
+      </div>
+
+      <div class="team-grid">
+        <article class="member-card reveal">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-1)" aria-hidden="true">林</span>
+            <div><h3>林知远</h3><p class="member-role">项目负责人 · 产品</p></div>
+          </div>
+          <p class="member-meta">计算机学院 · 2023 级</p>
+          <p class="member-desc">负责需求调研、产品方案与项目统筹，牵头完成校园问卷与同学访谈。</p>
+        </article>
+
+        <article class="member-card reveal" style="--d: 70ms">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-2)" aria-hidden="true">沈</span>
+            <div><h3>沈一诺</h3><p class="member-role">前端开发</p></div>
+          </div>
+          <p class="member-meta">软件学院 · 2023 级</p>
+          <p class="member-desc">负责页面交互、响应式布局与无障碍体验，打磨每一步操作手感。</p>
+        </article>
+
+        <article class="member-card reveal" style="--d: 140ms">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-3)" aria-hidden="true">周</span>
+            <div><h3>周予安</h3><p class="member-role">后端与数据</p></div>
+          </div>
+          <p class="member-meta">计算机学院 · 2022 级</p>
+          <p class="member-desc">负责 ISBN 匹配、定价参考模型与平台数据统计。</p>
+        </article>
+
+        <article class="member-card reveal">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-4)" aria-hidden="true">苏</span>
+            <div><h3>苏晚晴</h3><p class="member-role">运营推广</p></div>
+          </div>
+          <p class="member-meta">新闻与传播学院 · 2022 级</p>
+          <p class="member-desc">负责校园社群、社团合作与开学季线下宣传活动。</p>
+        </article>
+
+        <article class="member-card reveal" style="--d: 70ms">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-5)" aria-hidden="true">陈</span>
+            <div><h3>陈嘉木</h3><p class="member-role">视觉设计</p></div>
+          </div>
+          <p class="member-meta">艺术学院 · 2023 级</p>
+          <p class="member-desc">负责品牌视觉、界面规范与海报等宣传物料设计。</p>
+        </article>
+
+        <article class="member-card member-card--advisor reveal" style="--d: 140ms">
+          <div class="member-head">
+            <span class="avatar" style="--av: var(--series-6)" aria-hidden="true">李</span>
+            <div><h3>李敏 <span class="role-badge">指导教师</span></h3><p class="member-role">创新创业学院 · 副教授</p></div>
+          </div>
+          <p class="member-meta">项目顾问</p>
+          <p class="member-desc">负责项目立项把关、商业模式梳理与答辩指导。</p>
+        </article>
+      </div>
+      <p class="fineprint">团队成员姓名、学院、年级与职称均为演示用模拟信息。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 联系我们 ==================== -->
+  <section class="section section-alt" id="contact" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">04 · 联系我们</p>
+        <h2 id="contact-title">想卖书、想买书，或者想加入我们</h2>
+        <p class="section-lead">欢迎通过以下方式找到我们，或在右侧留下你的需求。以下联系方式均为演示用模拟信息。</p>
+      </div>
+
+      <div class="contact-grid">
+        <ul class="contact-list reveal" aria-label="联系方式">
+          <li>
+            <span class="contact-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+            </span>
+            <div><span class="contact-label">项目邮箱</span><span class="contact-value"><a href="mailto:shudi@example.com">shudi@example.com</a></span></div>
+          </li>
+          <li>
+            <span class="contact-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-2.9-.4-4.2-1L3 20l1.3-4.6A8.1 8.1 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z"/></svg>
+            </span>
+            <div><span class="contact-label">微信公众号</span><span class="contact-value">书递校园 <span class="mock-tag">模拟</span></span></div>
+          </li>
+          <li>
+            <span class="contact-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </span>
+            <div><span class="contact-label">线下值班点</span><span class="contact-value">大学生创新创业中心 3 楼 305 室 <span class="mock-tag">模拟</span></span></div>
+          </li>
+          <li>
+            <span class="contact-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div><span class="contact-label">值班时间</span><span class="contact-value">周一至周五 18:30–21:00</span></div>
+          </li>
+        </ul>
+
+        <form class="contact-form reveal" id="contact-form" style="--d: 120ms" novalidate>
+          <h3>给我们留言</h3>
+          <p class="form-hint">演示表单：页面未接入后端，填写内容不会真正发送。</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="contact-name">姓名 <em aria-hidden="true">*</em></label>
+              <input id="contact-name" type="text" name="name" required autocomplete="name" placeholder="怎么称呼你" aria-describedby="name-error">
+              <p class="field-error" id="name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="contact-sid">学号</label>
+              <input id="contact-sid" type="text" name="student-id" inputmode="numeric" placeholder="选填">
+            </div>
+          </div>
+          <div class="field">
+            <label for="contact-role">我是</label>
+            <select id="contact-role" name="role">
+              <option>想卖教材</option>
+              <option>想买教材</option>
+              <option>社团 / 学院合作</option>
+              <option>想加入团队</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="contact-message">留言 <em aria-hidden="true">*</em></label>
+            <textarea id="contact-message" name="message" rows="4" required placeholder="例如：想求购《概率论与数理统计》，希望是同版本……" aria-describedby="message-error"></textarea>
+            <p class="field-error" id="message-error" aria-live="polite"></p>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">提交留言</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="书递 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5c2.8-.9 5.3-.6 8 1 2.7-1.6 5.2-1.9 8-1v12c-2.8-.9-5.3-.6-8 1-2.7-1.6-5.2-1.9-8-1z"/><path d="M12 6.5v12"/></svg>
+          </span>
+          <span class="brand-text"><strong>书递</strong><span>校园二手教材流转平台</span></span>
+        </a>
+        <p>本页面为大学生创新创业训练计划项目展示原型。页面中的教材信息、统计数据、团队成员与联系方式均为模拟示例，不构成真实交易或服务承诺。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="#about">项目简介</a>
+        <a href="#features">核心功能</a>
+        <a href="#team">团队介绍</a>
+        <a href="#contact">联系我们</a>
+        <a href="mailto:shudi@example.com">shudi@example.com</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 书递 · 校园二手教材流转平台（演示原型）</span>
+      <span>页面数据均为模拟，不含后端服务。</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 移动端导航 ---------- */
+  var toggle = document.getElementById('nav-toggle');
+  var mobileNav = document.getElementById('mobile-nav');
+  function setNav(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    mobileNav.hidden = !open;
+  }
+  toggle.addEventListener('click', function () { setNav(mobileNav.hidden); });
+  mobileNav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) setNav(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !mobileNav.hidden) { setNav(false); toggle.focus(); }
+  });
+  window.matchMedia('(min-width: 861px)').addEventListener('change', function (e) {
+    if (e.matches) setNav(false);
+  });
+
+  /* ---------- 导航高亮当前区块 ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var sections = ['about', 'features', 'team', 'contact']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var id = '#' + entry.target.id;
+        navLinks.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === id);
+        });
+      });
+    }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
+    sections.forEach(function (sec) { navObserver.observe(sec); });
+  }
+
+  /* ---------- 滚动出现动画 ---------- */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var revealObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- 模拟留言表单（无后端；前端校验 + 行内错误） ---------- */
+  var form = document.getElementById('contact-form');
+  var status = document.getElementById('form-status');
+  var fields = {
+    name: {
+      el: form.elements.name,
+      error: document.getElementById('name-error'),
+      validate: function (v) { return v.trim() ? '' : '请填写你的姓名，方便我们称呼你。'; }
+    },
+    message: {
+      el: form.elements.message,
+      error: document.getElementById('message-error'),
+      validate: function (v) { return v.trim() ? '' : '请填写留言内容，例如想求购或出售的教材。'; }
+    }
+  };
+  var fieldKeys = Object.keys(fields);
+  var submitted = false;
+
+  function setError(f, msg) {
+    f.error.textContent = msg; // 只写 textContent，不把用户输入当 HTML
+    f.error.classList.toggle('is-visible', !!msg);
+    if (msg) { f.el.setAttribute('aria-invalid', 'true'); }
+    else { f.el.removeAttribute('aria-invalid'); }
+  }
+  function clearStatus() {
+    status.textContent = '';
+    status.classList.remove('is-visible');
+  }
+
+  fieldKeys.forEach(function (key) {
+    var f = fields[key];
+    f.el.addEventListener('blur', function () {
+      // 离开字段时：已填过内容或刚提交失败过才校验，不提前报错
+      if (submitted || f.el.value.trim() !== '') setError(f, f.validate(f.el.value));
+    });
+    f.el.addEventListener('input', function () {
+      clearStatus();
+      if (f.el.getAttribute('aria-invalid') === 'true') setError(f, f.validate(f.el.value));
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitted = true;
+    var firstInvalid = null;
+    fieldKeys.forEach(function (key) {
+      var f = fields[key];
+      var msg = f.validate(f.el.value);
+      setError(f, msg);
+      if (msg && !firstInvalid) firstInvalid = f.el;
+    });
+    if (firstInvalid) { clearStatus(); firstInvalid.focus(); return; }
+    var name = fields.name.el.value.trim();
+    status.textContent = name + '，你的留言已记录（演示页面，未接入后端，不会真正发送）。如需联系，请发邮件至 shudi@example.com。';
+    status.classList.add('is-visible');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# 虚拟环境（123 MB，可重建：见 技能与环境记录.md 第三节）
+.venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
